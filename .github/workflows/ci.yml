@@ -89,18 +89,26 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Install the Android system image
+        id: android-image
         run: |
-          sdkmanager --licenses < <(yes) >/dev/null
-          for attempt in 1 2 3; do
-            if sdkmanager --install 'system-images;android-36;google_apis;x86_64'; then exit 0; fi
-            sleep "$((attempt * 5))"
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --licenses < <(yes 2>/dev/null) >/dev/null
+          for image in '36 google_apis' '35 default' '34 google_apis'; do
+            read -r api target <<< "$image"
+            if "$sdkmanager" --install "system-images;android-$api;$target;x86_64"; then
+              echo "api=$api" >> "$GITHUB_OUTPUT"
+              echo "target=$target" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 5
           done
           exit 1
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          api-level: 36
+          api-level: ${{ steps.android-image.outputs.api }}
           arch: x86_64
-          target: google_apis
+          target: ${{ steps.android-image.outputs.target }}
           disable-animations: true
           script: |
             adb shell wm size 320x640
