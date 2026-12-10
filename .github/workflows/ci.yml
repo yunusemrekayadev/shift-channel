@@ -88,6 +88,14 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Install the Android system image
+        run: |
+          sdkmanager --licenses < <(yes) >/dev/null
+          for attempt in 1 2 3; do
+            if sdkmanager --install 'system-images;android-36;google_apis;x86_64'; then exit 0; fi
+            sleep "$((attempt * 5))"
+          done
+          exit 1
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 36
@@ -100,7 +108,6 @@ jobs:
             bash tool/run_android_integration.sh
             curl --fail --silent --show-error http://127.0.0.1:8796/health
             adb -s emulator-5554 reverse tcp:8796 tcp:8796
-            adb -s emulator-5554 reverse tcp:19097 tcp:19097
             bash tool/run_android_integration.sh --dart-define-from-file="$SHIFT_TEST_DEFINES"
 
   publish-preview:
