@@ -4,9 +4,35 @@ A shift-handover messenger for teams that work through intermittent connectivity
 
 [![Shift Channel CI](https://github.com/yunusemrekayadev/shift-channel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yunusemrekayadev/shift-channel/actions/workflows/ci.yml)
 
-| Channel list | Maintenance timeline |
-| --- | --- |
-| ![Shift Channel showing operations, maintenance, and dispatch](docs/screenshots/channels.png) | ![Maintenance messages with author, timestamp, and delivery state](docs/screenshots/timeline.png) |
+## Screenshots
+
+### Light theme
+
+| Channels | Operations timeline | Maintenance timeline |
+| --- | --- | --- |
+| <img src="docs/screenshots/channels.png" width="200" alt="Channel list with the night-shift hero, a queued message pill, and color-coded channel cards"> | <img src="docs/screenshots/timeline.png" width="200" alt="Operations messages with author initials, timestamps, and a delivered message"> | <img src="docs/screenshots/maintenance.png" width="200" alt="Maintenance messages with a queued message while offline"> |
+
+| Settings |
+| --- |
+| <img src="docs/screenshots/settings.png" width="200" alt="Settings with preference and demo workspace cards"> |
+
+### Dark theme
+
+| Channels | Operations timeline | Maintenance timeline |
+| --- | --- | --- |
+| <img src="docs/screenshots/channels-dark.png" width="200" alt="Channel list with the night-shift hero, a queued message pill, and color-coded channel cards in the dark theme"> | <img src="docs/screenshots/timeline-dark.png" width="200" alt="Operations messages with author initials, timestamps, and a delivered message in the dark theme"> | <img src="docs/screenshots/maintenance-dark.png" width="200" alt="Maintenance messages with a queued message while offline in the dark theme"> |
+
+| Settings |
+| --- |
+| <img src="docs/screenshots/settings-dark.png" width="200" alt="Settings with preference and demo workspace cards in the dark theme"> |
+
+### Turkish
+
+| Kanallar | Operasyon | Bakım (koyu) | Ayarlar (koyu) |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/channels-tr.png" width="200" alt="Turkish channel list"> | <img src="docs/screenshots/timeline-tr.png" width="200" alt="Turkish operations timeline"> | <img src="docs/screenshots/maintenance-tr-dark.png" width="200" alt="Turkish maintenance timeline in the dark theme"> | <img src="docs/screenshots/settings-tr-dark.png" width="200" alt="Turkish settings in the dark theme"> |
+
+Every screen is also captured as `*-tr.png` and `*-tr-dark.png` in [`docs/screenshots`](docs/screenshots).
 
 ## Features
 
@@ -15,6 +41,15 @@ A shift-handover messenger for teams that work through intermittent connectivity
 - WebSocket notifications, cursor-based recovery, and periodic HTTP reconciliation.
 - English and Turkish, light/dark/system appearance, and a wider two-panel layout.
 - A demo workspace with sample messages, a simulated outage, and simulated incoming updates.
+
+## Design and theming
+
+The interface uses Material 3 with a night-shift navy palette and a signal amber accent. All tokens live in [`lib/core/theme.dart`](lib/core/theme.dart).
+
+- `buildShiftTheme(Brightness)` derives the color scheme from a navy seed (`#27507A`) with tuned cool surfaces and styles cards, filled inputs, buttons, switches, the navigation bar and rail, dialogs, and snack bars in one place.
+- The `ShiftPalette` theme extension holds the hero gradient, the amber accent, a color for each channel (operations, maintenance, dispatch), and the live, queued, and needs-attention delivery colors. Each token has a light and a dark value, and widgets read them through `context.shift`.
+- Message bubbles use asymmetric corners, author initials for teammates, and a delivery icon on your own messages. The connection badge in the app bar turns green when the channel is live.
+- The app follows the system light or dark mode by default, and Settings can force either one. Every screen is designed for both English and Turkish.
 
 ## Architecture
 

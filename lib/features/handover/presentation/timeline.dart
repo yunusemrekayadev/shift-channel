@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme.dart';
 import '../domain/channel.dart';
 import 'channel_cubit.dart';
 import 'strings.dart';
@@ -25,9 +26,10 @@ class TimelinePage extends StatelessWidget {
           ),
           IconButton(
             tooltip: l.sync,
-            icon: const Icon(Icons.sync),
+            icon: const Icon(Icons.sync_rounded),
             onPressed: () => cubit.sync(),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(top: false, child: TimelinePanel(channel: channel)),
@@ -131,18 +133,24 @@ class _TimelinePanelState extends State<TimelinePanel> {
         ? state.posts
         : const <Post>[];
     final ready = state.member != null;
+    final palette = context.shift;
+    final tint = palette.channel(widget.channel);
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
           child: Row(
             children: [
-              Icon(
-                channelIcon(widget.channel),
-                size: 20,
-                color: colors.primary,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: tint.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(channelIcon(widget.channel), size: 19, color: tint),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   l.channelDetail(widget.channel),
@@ -155,7 +163,8 @@ class _TimelinePanelState extends State<TimelinePanel> {
                     l.outboxCount(state.queued),
                     textAlign: TextAlign.end,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.primary,
+                      color: palette.queued,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
@@ -171,13 +180,33 @@ class _TimelinePanelState extends State<TimelinePanel> {
             ),
           ),
         if (state.syncing) LinearProgressIndicator(semanticsLabel: l.syncing),
-        const Divider(height: 1),
+        Divider(height: 1, color: colors.outlineVariant.withValues(alpha: .5)),
         Expanded(
           child: posts.isEmpty
               ? Center(
                   child: state.loading
                       ? const CircularProgressIndicator()
-                      : Text(l.noPosts),
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircleAvatar(
+                              radius: 32,
+                              backgroundColor: tint.withValues(alpha: 0.14),
+                              child: Icon(
+                                Icons.forum_outlined,
+                                size: 30,
+                                color: tint,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              l.noPosts,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                 )
               : ListView.builder(
                   key: ValueKey('messages-${widget.channel.name}'),
@@ -205,44 +234,69 @@ class _TimelinePanelState extends State<TimelinePanel> {
                   },
                 ),
         ),
-        const Divider(height: 1),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-          child: ready
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: const ValueKey('composer'),
-                        controller: _input,
-                        onChanged: (_) {
-                          if (_invalid) setState(() => _invalid = false);
-                        },
-                        maxLength: 600,
-                        textCapitalization: TextCapitalization.sentences,
-                        keyboardType: TextInputType.multiline,
-                        minLines: 1,
-                        maxLines: 4,
-                        decoration: InputDecoration(
-                          labelText: l.composer,
-                          counterText: '',
-                          errorText: _invalid ? l.invalid : null,
-                          filled: true,
-                          fillColor: colors.surfaceContainerLow,
+        Material(
+          color: colors.surfaceContainerLow,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            child: ready
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          key: const ValueKey('composer'),
+                          controller: _input,
+                          onChanged: (_) {
+                            if (_invalid) setState(() => _invalid = false);
+                          },
+                          maxLength: 600,
+                          textCapitalization: TextCapitalization.sentences,
+                          keyboardType: TextInputType.multiline,
+                          minLines: 1,
+                          maxLines: 4,
+                          decoration: InputDecoration(
+                            hintText: l.composer,
+                            counterText: '',
+                            errorText: _invalid ? l.invalid : null,
+                            fillColor: colors.surfaceContainerLowest,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(26),
+                              borderSide: BorderSide.none,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(26),
+                              borderSide: BorderSide(
+                                color: colors.outlineVariant,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(26),
+                              borderSide: BorderSide(
+                                color: colors.primary,
+                                width: 2,
+                              ),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 14,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton.filled(
-                      key: const ValueKey('send-message'),
-                      onPressed: state.sending ? null : _post,
-                      icon: const Icon(Icons.send_outlined),
-                      tooltip: l.send,
-                    ),
-                  ],
-                )
-              : Text(l.signInToPost),
+                      const SizedBox(width: 8),
+                      IconButton.filled(
+                        key: const ValueKey('send-message'),
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(50, 50),
+                        ),
+                        onPressed: state.sending ? null : _post,
+                        icon: const Icon(Icons.send_rounded),
+                        tooltip: l.send,
+                      ),
+                    ],
+                  )
+                : Text(l.signInToPost),
+          ),
         ),
       ],
     );
@@ -270,63 +324,120 @@ class _Bubble extends StatelessWidget {
     final when =
         '${material.formatShortDate(timestamp)} · '
         '${material.formatTimeOfDay(TimeOfDay.fromDateTime(timestamp))}';
+    final palette = context.shift;
+    final status = post.isBlocked
+        ? palette.blocked
+        : post.pending
+        ? palette.queued
+        : palette.live;
+    final bubble = Material(
+      color: own ? colors.primaryContainer : colors.surfaceContainerHigh,
+      borderRadius: BorderRadius.only(
+        topLeft: const Radius.circular(20),
+        topRight: const Radius.circular(20),
+        bottomLeft: Radius.circular(own ? 20 : 6),
+        bottomRight: Radius.circular(own ? 6 : 20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 3,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  post.author,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: own ? colors.onPrimaryContainer : colors.primary,
+                  ),
+                ),
+                Text(
+                  when,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            SelectableText(
+              post.body,
+              style: theme.textTheme.bodyLarge?.copyWith(height: 1.35),
+            ),
+            if (own)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      post.isBlocked
+                          ? Icons.error_outline_rounded
+                          : post.pending
+                          ? Icons.schedule_rounded
+                          : Icons.done_all_rounded,
+                      size: 14,
+                      color: status,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      post.isBlocked
+                          ? l.needsAttention
+                          : post.pending
+                          ? l.queued
+                          : l.delivered,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: status,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (post.issue case final issue?)
+              Text(l.issueMessage(issue), style: theme.textTheme.labelSmall),
+            if (onDiscard != null)
+              TextButton(onPressed: onDiscard, child: Text(l.discard)),
+          ],
+        ),
+      ),
+    );
+    final initials = post.author.trim().isEmpty
+        ? '?'
+        : post.author.trim().characters.first.toUpperCase();
     return Align(
       alignment: own ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width < 500 ? 310 : 460,
+          maxWidth: MediaQuery.sizeOf(context).width < 500 ? 320 : 480,
         ),
         child: Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Material(
-            color: own ? colors.primaryContainer : colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(15),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(13, 9, 13, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 3,
-                    children: [
-                      Text(
-                        post.author,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: colors.primary,
-                        ),
-                      ),
-                      Text(when, style: theme.textTheme.labelSmall),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  SelectableText(post.body),
-                  if (own)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        post.isBlocked
-                            ? l.needsAttention
-                            : post.pending
-                            ? l.queued
-                            : l.delivered,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: post.isBlocked ? colors.error : colors.primary,
+          padding: const EdgeInsets.only(bottom: 12),
+          child: own
+              ? bubble
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    ExcludeSemantics(
+                      child: CircleAvatar(
+                        radius: 15,
+                        backgroundColor: colors.secondaryContainer,
+                        child: Text(
+                          initials,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colors.onSecondaryContainer,
+                          ),
                         ),
                       ),
                     ),
-                  if (post.issue case final issue?)
-                    Text(
-                      l.issueMessage(issue),
-                      style: theme.textTheme.labelSmall,
-                    ),
-                  if (onDiscard != null)
-                    TextButton(onPressed: onDiscard, child: Text(l.discard)),
-                ],
-              ),
-            ),
-          ),
+                    const SizedBox(width: 8),
+                    Flexible(child: bubble),
+                  ],
+                ),
         ),
       ),
     );

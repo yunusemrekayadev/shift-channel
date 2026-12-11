@@ -51,5 +51,7 @@
   "incoming": "Gelen güncellemeyi simüle et",
   "syncing": "Mesajlar eşitleniyor",
   "messages": "Mesajlar",
-  "outboxCount": "{count} mesaj sırada"
+  "outboxCount": "{count} mesaj sırada",
+  "preferences": "Tercihler",
+  "connection": "Bağlantı"
 }
